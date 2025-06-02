@@ -2,9 +2,13 @@
 
 Preencha os dados abaixo para identificar a autoria do trabalho.
 
-- Nome: *<insira seu nome aqui>*
-- Email: *<insira seu email aqui>*
-- Turma: *<insira sua turma aqui>*
+- Nome: Luisa Ferreira de Souza Santos
+- Email: luisaferreirass08@gmail.com
+
+- Nome: Tiago Rodrigues dos Santos
+- Email: 
+
+- Turma: Programação I
 
 # Indique quais métodos das classes abaixo foram implementados
 

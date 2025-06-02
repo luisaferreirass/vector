@@ -1,14 +1,14 @@
 #ifndef _VECTOR_HPP_
 #define _VECTOR_HPP_
 
-#include <algorithm>        // std::copy, std::equal, std::fill
-#include <cassert>          // assert()
-#include <cstddef>          // std::size_t
-#include <initializer_list> // std::initializer_list
-#include <iostream>         // std::cout, std::endl
-#include <iterator> // std::advance, std::begin(), std::end(), std::ostream_iterator
-#include <limits> // std::numeric_limits<T>
-#include <memory> // std::unique_ptr
+#include <algorithm>         // std::copy, std::equal, std::fill
+#include <cassert>           // assert()
+#include <cstddef>           // std::size_t
+#include <iostream>          // std::cout, std::endl
+#include <iterator>          // std::advance, std::begin(), std::end(), std::ostream_iterator
+#include <limits>            // std::numeric_limits<T>
+#include <memory>            // std::unique_ptr
+#include <initializer_list>  // std::initializer_list
 
 /// Sequence container namespace.
 namespace sc {
@@ -24,17 +24,86 @@ namespace sc {
  *
  * \tparam T The type of the elements.
  */
-template <typename T> class vector {
+template <typename T>
+class vector {
   //=== Aliases
 public:
   using size_type = unsigned long;   //!< The size type.
   using value_type = T;              //!< The value type.
-  using pointer = value_type *;      //!< Pointer to a value in the container.
-  using reference = value_type &;    //!< Reference to a value in the container.
-  using const_reference = const T &; //!< Const ref to a value in the container.
+  using pointer = value_type*;       //!< Pointer to a value in the containe r.
+  using reference = value_type&;     //!< Reference to a value in the container.
+  using const_reference = const T&;  //!< Const ref to a value in the container.
 
   //!< The iterator, instantiated from a template class.
-  class iterator {};
+  class iterator {
+  private:
+    pointer my_pointer;
+
+  public:
+    iterator(pointer ponteiro) : my_pointer(ponteiro) {}
+    value_type value;
+    reference reference_;
+    using difference_type = std::ptrdiff_t;
+    using iterator_category = std::random_access_iterator_tag;
+
+    reference operator*() { return *my_pointer; };
+
+    // pre-incremento (++it)
+    iterator& operator++() {
+      ++my_pointer;
+      return *this;
+    };  // this retorna um ponteiro para o objeto atual e *this retorna o objeto atual
+
+    // pos-incremento (it++) retorna o valor antes da modificação
+    iterator& operator++(int) {
+      iterator temp_iterator = *this;
+      ++(*this);
+      return temp_iterator;
+    };
+
+    // pre-decremento (--it)
+    iterator& operator--() {
+      --my_pointer;
+      return *this;
+    };  // this retorna um ponteiro para o objeto atual e *this retorna o objeto atual
+
+    // pos-decremento (it--) retorna o valor antes da modificação
+    iterator& operator--(int) {
+      iterator temp_iterator = *this;
+      --(*this);
+      return temp_iterator;
+    };
+
+    friend iterator operator+(int n, iterator it) { return iterator(n + it.my_pointer); };
+
+    friend iterator operator+(iterator it, int n) { return iterator(it.my_pointer + n); };
+
+    friend iterator operator-(int n, iterator it) { return iterator(it.my_pointer - n); };
+
+    difference_type operator-(const iterator it2) { return my_pointer - it2.my_pointer; };
+
+    iterator& operator+=(int n) {
+      my_pointer += n;
+      return *this;
+    };
+
+    iterator& operator-=(int n) {
+      my_pointer -= n;
+      return *this;
+    };
+
+    bool operator<(const iterator& it) { return my_pointer < it.my_pointer; };
+
+    bool operator>(const iterator& it) { return my_pointer > it.my_pointer; };
+
+    bool operator<=(const iterator& it) { return my_pointer <= it.my_pointer; };
+
+    bool operator>=(const iterator& it) { return my_pointer >= it.my_pointer; };
+
+    bool operator==(const iterator& it) { return my_pointer == it.my_pointer; };
+
+    bool operator!=(const iterator& it) { return my_pointer != it.my_pointer; };
+  };
 
   //!< The const_iterator, instantiated from a template class.
   class const_iterator {};
@@ -42,15 +111,16 @@ public:
   //=== [I] SPECIAL MEMBERS (6 OF THEM)
   explicit vector(size_type cp = 0) {}
   virtual ~vector() {}
-  vector(const vector &);
-  vector(const std::initializer_list<T> &il) {}
-  template <typename InputItr> vector(InputItr, InputItr);
+  vector(const vector&);
+  vector(const std::initializer_list<T>& il) {}
+  template <typename InputItr>
+  vector(InputItr, InputItr);
 
-  vector &operator=(const vector &);
+  vector& operator=(const vector&);
 
   //=== [II] ITERATORS
-  iterator begin();
-  iterator end();
+  iterator begin() { return iterator() };
+  iterator end() { return iterator(m_capacity) };
   const_iterator cbegin() const;
   const_iterator cend() const;
 
@@ -74,16 +144,16 @@ public:
   template <typename InputItr>
   iterator insert(const_iterator pos, InputItr first, InputItr last);
 
-  iterator insert(iterator pos, const std::initializer_list<value_type> &ilist);
-  iterator insert(const_iterator pos,
-                  const std::initializer_list<value_type> &ilist);
+  iterator insert(iterator pos, const std::initializer_list<value_type>& ilist);
+  iterator insert(const_iterator pos, const std::initializer_list<value_type>& ilist);
 
   void reserve(size_type);
   void shrink_to_fit();
 
   void assign(size_type count, const_reference value);
-  void assign(const std::initializer_list<T> &ilist);
-  template <typename InputItr> void assign(InputItr first, InputItr last);
+  void assign(const std::initializer_list<T>& ilist);
+  template <typename InputItr>
+  void assign(InputItr first, InputItr last);
 
   iterator erase(iterator first, iterator last);
   iterator erase(const_iterator first, const_iterator last);
@@ -104,10 +174,10 @@ public:
   const_reference data() const;
 
   // [VII] Friend functions.
-  friend std::ostream &operator<<(std::ostream &os, const vector<T> &vec) {
+  friend std::ostream& operator<<(std::ostream& os, const vector<T>& vec) {
     // O que eu quero imprimir???
     os << "{ ";
-    for (auto i{0U}; i < vec.m_capacity; ++i) {
+    for (auto i{ 0U }; i < vec.m_capacity; ++i) {
       if (i == vec.m_end) {
         os << "| ";
       }
@@ -117,7 +187,7 @@ public:
     return os;
   }
 
-  friend void swap(vector<T> &first, vector<T> &second) noexcept {
+  friend void swap(vector<T>& first, vector<T>& second) noexcept {
     // enable ADL
     using std::swap;
 
@@ -130,15 +200,17 @@ public:
 private:
   [[nodiscard]] bool full() const;
 
-  size_type m_end;      //!< The list's current size.
-  size_type m_capacity; //!< The list's storage capacity.
-  T *m_storage;         //!< The list's data storage area.
+  size_type m_end;       //!< The list's current size.
+  size_type m_capacity;  //!< The list's storage capacity.
+  T* m_ storage;         //!< The list's data storage area.
 };
 
 // [VI] Operators
-template <typename T> bool operator==(const vector<T> &, const vector<T> &);
-template <typename T> bool operator!=(const vector<T> &, const vector<T> &);
+template <typename T>
+bool operator==(const vector<T>&, const vector<T>&);
+template <typename T>
+bool operator!=(const vector<T>&, const vector<T>&);
 
-} // namespace sc.
+}  // namespace sc.
 
 #endif
