@@ -41,10 +41,15 @@ public:
 
   public:
     iterator(pointer ponteiro) : my_pointer(ponteiro) {}
-    value_type value;
-    reference reference_;
-    using difference_type = std::ptrdiff_t;
+    // Alias utilizados na maioria dos containers.
+    // Necessário para garantir compatibilidade com algoritmos e containers da STL (Standard
+    // Template Library) e para permitir que a classe seja usada de forma genérica e consistente com
+    // outros containers padrão.
+    using value_type = T;
+    using reference = T&;
+    using size_type = size_t;
     using iterator_category = std::random_access_iterator_tag;
+    using difference_type = std::ptrdiff_t;
 
     reference operator*() { return *my_pointer; };
 
@@ -103,11 +108,11 @@ public:
     bool operator==(const iterator& it) { return my_pointer == it.my_pointer; };
 
     bool operator!=(const iterator& it) { return my_pointer != it.my_pointer; };
-  }
+  };
 
   //!< The const_iterator, instantiated from a template class.
   class const_iterator {
-    private:
+  private:
     const pointer my_pointer;
 
   public:
@@ -119,7 +124,6 @@ public:
 
     const reference operator*() const { return *my_pointer; };
     const reference operator->() const { return *my_pointer; };
-
 
     // pre-incremento (++it)
     const_iterator& operator++() {
@@ -135,39 +139,39 @@ public:
     }
 
     // pre-decremento (--it)
-    const_iterator& operator--()  {
+    const_iterator& operator--() {
       --my_pointer;
       return *this;
     }  // this retorna um ponteiro para o objeto atual e *this retorna o objeto atual
 
     // pos-decremento (it--) retorna o valor antes da modificação
-    const_iterator operator--(int)  {
+    const_iterator operator--(int) {
       const_iterator temp_iterator = *this;
       --(*this);
       return temp_iterator;
     }
 
-    const_iterator& operator+=(int n){
+    const_iterator& operator+=(int n) {
       my_pointer += n;
       return *this;
     };
 
-    const_iterator& operator-=(int n){
+    const_iterator& operator-=(int n) {
       my_pointer -= n;
       return *this;
     }
 
-    bool operator<( const const_iterator& it) const { return my_pointer < it.my_pointer; }
+    bool operator<(const const_iterator& it) const { return my_pointer < it.my_pointer; }
 
-    bool operator>( const const_iterator& it) const { return my_pointer > it.my_pointer; }
+    bool operator>(const const_iterator& it) const { return my_pointer > it.my_pointer; }
 
-    bool operator<=( const const_iterator& it) const { return my_pointer <= it.my_pointer; }
+    bool operator<=(const const_iterator& it) const { return my_pointer <= it.my_pointer; }
 
-    bool operator>=( const const_iterator& it) const { return my_pointer >= it.my_pointer; }
+    bool operator>=(const const_iterator& it) const { return my_pointer >= it.my_pointer; }
 
-    bool operator==( const const_iterator& it) const { return my_pointer == it.my_pointer; }
+    bool operator==(const const_iterator& it) const { return my_pointer == it.my_pointer; }
 
-    bool operator!=( const const_iterator& it) const { return my_pointer != it.my_pointer; }
+    bool operator!=(const const_iterator& it) const { return my_pointer != it.my_pointer; }
   };
 
   //=== [I] SPECIAL MEMBERS (6 OF THEM)
@@ -181,10 +185,10 @@ public:
   vector& operator=(const vector&);
 
   //=== [II] ITERATORS
-  iterator begin() { return iterator(m_storage) };
-  iterator end() { return iterator(m_storage + m_end) };
-  const_iterator cbegin() const { return const_iterator(m_storage)};
-  const_iterator cend() const {return const_iterator(m_storage + m_end)};
+  iterator begin() { return iterator(m_storage); };
+  iterator end() { return iterator(m_storage + m_end); };
+  const_iterator cbegin() const { return const_iterator(m_storage); };
+  const_iterator cend() const { return const_iterator(m_storage + m_end); };
 
   // [III] Capacity
   [[nodiscard]] size_type size() const;
@@ -264,7 +268,7 @@ private:
 
   size_type m_end;       //!< The list's current size.
   size_type m_capacity;  //!< The list's storage capacity.
-  T* m_storage;         //!< The list's data storage area.
+  T* m_storage;          //!< The list's data storage area.
 };
 
 // [VI] Operators
@@ -273,6 +277,6 @@ bool operator==(const vector<T>&, const vector<T>&);
 template <typename T>
 bool operator!=(const vector<T>&, const vector<T>&);
 
-}; // namespace sc.
+};  // namespace sc.
 
 #endif
