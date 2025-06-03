@@ -52,27 +52,27 @@ public:
     iterator& operator++() {
       ++my_pointer;
       return *this;
-    };  // this retorna um ponteiro para o objeto atual e *this retorna o objeto atual
+    }  // this retorna um ponteiro para o objeto atual e *this retorna o objeto atual
 
     // pos-incremento (it++) retorna o valor antes da modificação
-    iterator& operator++(int) {
+    iterator operator++(int) {
       iterator temp_iterator = *this;
       ++(*this);
       return temp_iterator;
-    };
+    }
 
     // pre-decremento (--it)
     iterator& operator--() {
       --my_pointer;
       return *this;
-    };  // this retorna um ponteiro para o objeto atual e *this retorna o objeto atual
+    }  // this retorna um ponteiro para o objeto atual e *this retorna o objeto atual
 
     // pos-decremento (it--) retorna o valor antes da modificação
-    iterator& operator--(int) {
+    iterator operator--(int) {
       iterator temp_iterator = *this;
       --(*this);
       return temp_iterator;
-    };
+    }
 
     friend iterator operator+(int n, iterator it) { return iterator(n + it.my_pointer); };
 
@@ -85,12 +85,12 @@ public:
     iterator& operator+=(int n) {
       my_pointer += n;
       return *this;
-    };
+    }
 
     iterator& operator-=(int n) {
       my_pointer -= n;
       return *this;
-    };
+    }
 
     bool operator<(const iterator& it) { return my_pointer < it.my_pointer; };
 
@@ -103,10 +103,72 @@ public:
     bool operator==(const iterator& it) { return my_pointer == it.my_pointer; };
 
     bool operator!=(const iterator& it) { return my_pointer != it.my_pointer; };
-  };
+  }
 
   //!< The const_iterator, instantiated from a template class.
-  class const_iterator {};
+  class const_iterator {
+    private:
+    const pointer my_pointer;
+
+  public:
+    const_iterator(pointer ponteiro) : my_pointer(ponteiro) {}
+    value_type value;
+    const reference reference_;
+    using difference_type = std::ptrdiff_t;
+    using iterator_category = std::random_access_iterator_tag;
+
+    const reference operator*() const { return *my_pointer; };
+    const reference operator->() const { return *my_pointer; };
+
+
+    // pre-incremento (++it)
+    const_iterator& operator++() {
+      ++my_pointer;
+      return *this;
+    }  // this retorna um ponteiro para o objeto atual e *this retorna o objeto atual
+
+    // pos-incremento (it++) retorna o valor antes da modificação
+    const_iterator operator++(int) {
+      const_iterator temp_iterator = *this;
+      ++(*this);
+      return temp_iterator;
+    }
+
+    // pre-decremento (--it)
+    const_iterator& operator--()  {
+      --my_pointer;
+      return *this;
+    }  // this retorna um ponteiro para o objeto atual e *this retorna o objeto atual
+
+    // pos-decremento (it--) retorna o valor antes da modificação
+    const_iterator operator--(int)  {
+      const_iterator temp_iterator = *this;
+      --(*this);
+      return temp_iterator;
+    }
+
+    const_iterator& operator+=(int n){
+      my_pointer += n;
+      return *this;
+    };
+
+    const_iterator& operator-=(int n){
+      my_pointer -= n;
+      return *this;
+    }
+
+    bool operator<( const const_iterator& it) const { return my_pointer < it.my_pointer; }
+
+    bool operator>( const const_iterator& it) const { return my_pointer > it.my_pointer; }
+
+    bool operator<=( const const_iterator& it) const { return my_pointer <= it.my_pointer; }
+
+    bool operator>=( const const_iterator& it) const { return my_pointer >= it.my_pointer; }
+
+    bool operator==( const const_iterator& it) const { return my_pointer == it.my_pointer; }
+
+    bool operator!=( const const_iterator& it) const { return my_pointer != it.my_pointer; }
+  };
 
   //=== [I] SPECIAL MEMBERS (6 OF THEM)
   explicit vector(size_type cp = 0) {}
@@ -211,6 +273,6 @@ bool operator==(const vector<T>&, const vector<T>&);
 template <typename T>
 bool operator!=(const vector<T>&, const vector<T>&);
 
-}  // namespace sc.
+}; // namespace sc.
 
 #endif
