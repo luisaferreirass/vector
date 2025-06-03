@@ -181,10 +181,10 @@ public:
   vector& operator=(const vector&);
 
   //=== [II] ITERATORS
-  iterator begin() { return iterator() };
-  iterator end() { return iterator(m_capacity) };
-  const_iterator cbegin() const;
-  const_iterator cend() const;
+  iterator begin() { return iterator(m_storage) };
+  iterator end() { return iterator(m_storage + m_end) };
+  const_iterator cbegin() const { return const_iterator(m_storage)};
+  const_iterator cend() const {return const_iterator(m_storage + m_end)};
 
   // [III] Capacity
   [[nodiscard]] size_type size() const;
@@ -264,7 +264,7 @@ private:
 
   size_type m_end;       //!< The list's current size.
   size_type m_capacity;  //!< The list's storage capacity.
-  T* m_ storage;         //!< The list's data storage area.
+  T* m_storage;         //!< The list's data storage area.
 };
 
 // [VI] Operators
