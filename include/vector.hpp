@@ -36,20 +36,19 @@ public:
 
   //!< The iterator, instantiated from a template class.
   class iterator {
-  private:
-    pointer my_pointer;
-
   public:
-    iterator(pointer ponteiro) : my_pointer(ponteiro) {}
-    // Alias utilizados na maioria dos containers.
-    // Necessário para garantir compatibilidade com algoritmos e containers da STL (Standard
-    // Template Library) e para permitir que a classe seja usada de forma genérica e consistente com
-    // outros containers padrão.
     using value_type = T;
     using reference = T&;
     using size_type = size_t;
     using iterator_category = std::random_access_iterator_tag;
     using difference_type = std::ptrdiff_t;
+    using pointer = T*;
+  
+  private:
+    pointer my_pointer;
+  
+  public:
+    iterator(pointer ponteiro) : my_pointer(ponteiro) {}
 
     reference operator*() { return *my_pointer; };
 
@@ -83,9 +82,9 @@ public:
 
     friend iterator operator+(iterator it, int n) { return iterator(it.my_pointer + n); };
 
-    friend iterator operator-(int n, iterator it) { return iterator(it.my_pointer - n); };
+    friend iterator operator-(iterator it, int n) { return iterator(it.my_pointer - n); }
 
-    difference_type operator-(const iterator it2) { return my_pointer - it2.my_pointer; };
+    difference_type operator-(const iterator it2) const { return my_pointer - it2.my_pointer; };
 
     iterator& operator+=(int n) {
       my_pointer += n;
@@ -112,15 +111,19 @@ public:
 
   //!< The const_iterator, instantiated from a template class.
   class const_iterator {
+  public:
+    using value_type = T;
+    using const_reference = const T&;
+    using size_type = size_t;
+    using difference_type = std::ptrdiff_t;
+    using iterator_category = std::random_access_iterator_tag;
+    using pointer = T*;
+
   private:
-    const pointer my_pointer;
+    pointer my_pointer;
 
   public:
     const_iterator(pointer ponteiro) : my_pointer(ponteiro) {}
-    value_type value;
-    const reference reference_;
-    using difference_type = std::ptrdiff_t;
-    using iterator_category = std::random_access_iterator_tag;
 
     const reference operator*() const { return *my_pointer; };
     const reference operator->() const { return *my_pointer; };
@@ -175,25 +178,74 @@ public:
   };
 
   //=== [I] SPECIAL MEMBERS (6 OF THEM)
-  explicit vector(size_type cp = 0) {}
-  virtual ~vector() {}
-  vector(const vector&);
-  vector(const std::initializer_list<T>& il) {}
-  template <typename InputItr>
-  vector(InputItr, InputItr);
+  explicit vector(size_type cp = 0) : m_end{ cp }, m_capacity{ cp }, m_storage{ new T[cp] } {}
+  virtual ~vector() {
+    // Investigar: "Note, that if the elements are pointers, the pointed-to objects are not
+    // destroyed."
+    delete[] m_storage;
+  }
 
-  vector& operator=(const vector&);
+  vector(const vector<T>& other) {
+    m_storage = new T[other.m_capacity];
+    m_capacity = other.m_capacity;
+    m_end = other.m_end;
+
+    std::copy(other.m_storage, other.m_storage + other.m_end, this->m_storage);
+  }
+
+  vector(const std::initializer_list<T>& il) {
+    m_storage = new T[il.size()];
+    m_capacity = il.size();
+    m_end = il.size();
+
+    std::copy(il.begin(), il.end(), this->m_storage);
+  }
+
+  template <typename InputItr>
+  vector(InputItr first, InputItr last) {
+    m_end = std::distance(first, last);
+    m_capacity = m_end;
+    m_storage = new T[m_capacity];
+
+    std::copy(first, last, m_storage);
+  }
+
+  vector& operator=(const vector& other) {
+    /// Delete old data
+    delete[] m_storage;
+
+    m_storage = new T[other.m_capacity];
+    m_capacity = other.m_capacity;
+    m_end = other.m_end;
+
+    std::copy(other.m_storage, other.m_storage + other.m_end, this->m_storage);
+
+    return *this;
+  }
+
+  vector& operator=(std::initializer_list<T> ilist) {
+    /// Delete old data
+    delete[] m_storage;
+
+    m_storage = new T[ilist.size()];
+    m_capacity = ilist.size();
+    m_end = ilist.size();
+
+    std::copy(ilist.begin(), ilist.end(), this->m_storage);
+
+    return *this;
+  }
 
   //=== [II] ITERATORS
-  iterator begin() { return iterator(m_storage); };
-  iterator end() { return iterator(m_storage + m_end); };
-  const_iterator cbegin() const { return const_iterator(m_storage); };
-  const_iterator cend() const { return const_iterator(m_storage + m_end); };
+  iterator begin() { return iterator(m_storage); }
+  iterator end() { return iterator(m_storage + m_end); }
+  const_iterator cbegin() const { return const_iterator(m_storage); }
+  const_iterator cend() const { return const_iterator(m_storage + m_end); }
 
   // [III] Capacity
-  [[nodiscard]] size_type size() const;
-  [[nodiscard]] size_type capacity() const;
-  [[nodiscard]] bool empty() const;
+  [[nodiscard]] size_type size() const { return m_end; }
+  [[nodiscard]] size_type capacity() const { return m_capacity; }
+  [[nodiscard]] bool empty() const { return m_end == 0; }
 
   // [IV] Modifiers
   void clear();
@@ -232,8 +284,8 @@ public:
   const_reference front() const;
   reference back();
   reference front();
-  const_reference operator[](size_type idx) const {}
-  reference operator[](size_type idx) {}
+  const_reference operator[](size_type idx) const { return m_storage[idx]; }
+  reference operator[](size_type idx) { return m_storage[idx]; }
   const_reference at(size_type) const;
   reference at(size_type);
   pointer data();
