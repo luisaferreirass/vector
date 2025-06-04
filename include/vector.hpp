@@ -48,7 +48,6 @@ public:
     pointer my_pointer;
   
   public:
-
     iterator(pointer ponteiro) : my_pointer(ponteiro) {}
 
     reference operator*() { return *my_pointer; };
