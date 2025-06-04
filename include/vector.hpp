@@ -251,10 +251,32 @@ public:
   [[nodiscard]] bool empty() const { return m_end == 0; }
 
   // [IV] Modifiers
-  void clear();
+  void clear() { m_end = 0; };
   void push_front(const_reference);
-  void push_back(const_reference);
-  void pop_back();
+  void push_back(const_reference n) {
+    if (m_end == m_capacity) {
+      m_capacity = 2 * m_capacity;                // dobramos a capacidade
+      pointer new_m_storage = new T[m_capacity];  // alocamos memória
+
+      std::copy(m_storage, m_storage + m_end, new_m_storage);  // copiamos na nova memória
+
+      delete[] m_storage;  // deletamos a memoria antiga
+
+      m_storage = new_m_storage;  // reatribuimos
+    }
+    m_storage[m_end++] = n;
+  };
+
+  void pop_back() {
+    if (m_end > 0) {
+      m_storage[--m_end].~T();
+    }
+
+    // o delete quando for liberar a memória do array inteiro
+    // o delete chama o destrutor de cada objeto do vector
+    // delete[] espera que o ponteiro passado seja exatamente o mesmo que retornou new[], ou seja, o
+    // ponteiro para o início do array.
+  };
   void pop_front();
 
   iterator insert(iterator pos, const_reference value);
