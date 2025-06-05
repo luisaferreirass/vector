@@ -345,24 +345,20 @@ public:
       m_capacity = 2 * count;
       pointer new_m_storage = new T[m_capacity];  // alocamos memória
 
-      for (size_t i{ 0 }; i < m_end; ++i) {
-        new_m_storage[i] = value;
-      }
+      std::fill(new_m_storage, new_m_storage + m_end, value);
 
       delete[] m_storage;  // deletamos a memoria antiga
       m_storage = new_m_storage;
     } else {
-      for (size_t i{ 0 }; i < m_end; ++i) {
-        m_storage[i] = value;
-      }
+      std::fill(m_storage, m_storage + m_end, value);
     }
   };
 
   void assign(const std::initializer_list<T>& ilist);
   template <typename InputItr>
   void assign(InputItr first, InputItr last) {
-    m_end = (last - first);
-    if (m_capacity >= (last - first)) {
+    m_end = std::distance(first, last);
+    if (m_capacity > m_end) {
 
       std::copy(first, last, m_storage);
 
@@ -383,7 +379,8 @@ public:
   iterator erase(const_iterator first, const_iterator last);
 
   iterator erase(const_iterator pos);
-  iterator erase(iterator pos);
+  iterator erase(iterator pos){
+  };
 
   // [V] Element access
   const_reference back() const {

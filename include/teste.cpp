@@ -1,7 +1,5 @@
 #include <cstddef>
 #include <iostream>
-#include <iterator>
-
 #include <algorithm>         // std::copy, std::equal, std::fill
 #include <cassert>           // assert()
 #include <cstddef>           // std::size_t
@@ -361,22 +359,20 @@ public:
   void assign(const std::initializer_list<T>& ilist);
   template <typename InputItr>
   void assign(InputItr first, InputItr last) {
-    if (m_end >= (last - first)) {
-      for (size_t i{ 0 }; i < m_end && first < last; ++i) {
-        m_storage[i] = *first;
-        ++first;
-      }
+    m_end = last-first;
+    if (m_capacity > m_end) {
+
+      std::copy(first, last, m_storage);
+
     } else {
-      m_end = (last - first);
       m_capacity = 2 * m_end;
       pointer new_m_storage = new T[m_capacity];  // alocamos memória
 
-      for (size_t i{ 0 }; i < m_end; ++i) {
-        new_m_storage[i] = *first;
-        ++first;
-      }
+      std::copy(first, last, new_m_storage);
 
-      delete[] m_storage;  // deletamos a memoria antiga
+      if (m_storage != nullptr) {
+        delete[] m_storage;
+      }
       m_storage = new_m_storage;
     }
   };

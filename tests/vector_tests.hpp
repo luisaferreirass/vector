@@ -80,7 +80,7 @@
 // Erase a range of elements begining at pos
 #define ERASE_RANGE NO
 // Erase a single values at pos
-#define ERASE_SINGLE_VALUE NO
+#define ERASE_SINGLE_VALUE YES
 
 /// Tests the basic operations with a vector of integers.
 template <typename T>
