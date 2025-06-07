@@ -248,19 +248,32 @@ public:
   [[nodiscard]] bool empty() const { return m_end == 0; }
 
   // [IV] Modifiers
-  void clear() { m_end = 0; };
-  void push_front(const_reference);
+  void clear() {
+    for (size_t i{ 0 }; i < m_end; ++i) {
+      m_storage[i].~T();
+    }
+
+    m_end = 0;
+  };
+
   void push_back(const_reference n) {
+
     if (m_end == m_capacity) {
+      if (m_capacity == 0) {
+        m_capacity = 1;
+      }
+
       m_capacity = 2 * m_capacity;                // dobramos a capacidade
       pointer new_m_storage = new T[m_capacity];  // alocamos memória
 
-      std::copy(m_storage, m_storage + m_end, new_m_storage);  // copiamos na nova memória
+      if (m_storage != nullptr) {
+        std::copy(m_storage, m_storage + m_end, new_m_storage);  // copiamos na nova memória
 
-      delete[] m_storage;  // deletamos a memoria antiga
-
+        delete[] m_storage;  // deletamos a memoria antiga
+      }
       m_storage = new_m_storage;  // reatribuimos
     }
+
     m_storage[m_end++] = n;
   };
 
@@ -275,6 +288,7 @@ public:
     // ponteiro para o início do array.
   };
   void pop_front();
+  void push_front(const_reference);
 
   iterator insert(iterator pos, const_reference value);
   iterator insert(const_iterator pos, const_reference value);
@@ -287,29 +301,110 @@ public:
   iterator insert(iterator pos, const std::initializer_list<value_type>& ilist);
   iterator insert(const_iterator pos, const std::initializer_list<value_type>& ilist);
 
-  void reserve(size_type);
-  void shrink_to_fit();
+  void reserve(size_type n) {
+    if (n > m_capacity) {
 
-  void assign(size_type count, const_reference value);
+      m_capacity = n;
+      pointer new_m_storage = new T[m_capacity];  // alocamos memória
+
+      if (m_storage != nullptr) {
+        std::copy(m_storage, m_storage + m_end, new_m_storage);  // copiamos na nova memória
+
+        delete[] m_storage;  // deletamos a memoria antiga
+      }
+      m_storage = new_m_storage;
+    }
+  };
+
+  // Para termos uma nova capacidade, temos que alocar um array novo
+  // copiar os elementos e liberar o antigo
+
+  void shrink_to_fit() {
+    if (m_capacity > m_end) {
+      m_capacity = m_end;                         // dobramos a capacidade
+      pointer new_m_storage = new T[m_capacity];  // alocamos memória
+
+      if (m_storage != nullptr) {
+        std::copy(m_storage, m_storage + m_end, new_m_storage);  // copiamos na nova memória
+
+        delete[] m_storage;  // deletamos a memoria antiga
+      }
+      m_storage = new_m_storage;
+    }
+  };
+
+  void assign(size_type count, const_reference value) {
+    // count é o novo tamanho do array
+    // valor para preencher o array
+    m_end = count;
+
+    if (count > m_capacity) {
+      m_capacity = 2 * count;
+      pointer new_m_storage = new T[m_capacity];  // alocamos memória
+
+      std::fill(new_m_storage, new_m_storage + m_end, value);
+
+      delete[] m_storage;  // deletamos a memoria antiga
+      m_storage = new_m_storage;
+    } else {
+      std::fill(m_storage, m_storage + m_end, value);
+    }
+  };
+
   void assign(const std::initializer_list<T>& ilist);
   template <typename InputItr>
-  void assign(InputItr first, InputItr last);
+  void assign(InputItr first, InputItr last) {
+    m_end = std::distance(first, last);
+    if (m_capacity > m_end) {
+
+      std::copy(first, last, m_storage);
+
+    } else {
+      m_capacity = 2 * m_end;
+      pointer new_m_storage = new T[m_capacity];  // alocamos memória
+
+      std::copy(first, last, new_m_storage);
+
+      if (m_storage != nullptr) {
+        delete[] m_storage;
+      }
+      m_storage = new_m_storage;
+    }
+  };
 
   iterator erase(iterator first, iterator last);
   iterator erase(const_iterator first, const_iterator last);
 
   iterator erase(const_iterator pos);
-  iterator erase(iterator pos);
+  iterator erase(iterator pos){
+  };
 
   // [V] Element access
-  const_reference back() const;
-  const_reference front() const;
-  reference back();
-  reference front();
+  const_reference back() const {
+    auto temp = m_end;
+    return m_storage[--temp];
+  };
+  const_reference front() const { return m_storage[0]; };
+  reference back() {
+    auto temp = m_end;
+    return m_storage[--temp];
+  };
+  reference front() { return m_storage[0]; };
   const_reference operator[](size_type idx) const { return m_storage[idx]; }
   reference operator[](size_type idx) { return m_storage[idx]; }
-  const_reference at(size_type) const;
-  reference at(size_type);
+  const_reference at(size_type n) const {
+    if (n >= m_end) {
+      throw std::out_of_range("");
+    }
+    return m_storage[n];
+  };
+  reference at(size_type n) {
+    if (n >= m_end) {
+      throw std::out_of_range("");
+    }
+
+    return m_storage[n];
+  };
   pointer data();
   const_reference data() const;
 
