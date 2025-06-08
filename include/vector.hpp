@@ -49,7 +49,14 @@ public:
   
   public:
     iterator(pointer ponteiro) : my_pointer(ponteiro) {}
+    iterator(const iterator& copy_iterator) : my_pointer(copy_iterator.my_pointer) {}
 
+    iterator& operator=(const iterator& it) {
+      if (this != &it) {
+        my_pointer = it.my_pointer;
+      }
+      return *this;
+    }
     reference operator*() { return *my_pointer; };
 
     // pre-incremento (++it)
@@ -124,6 +131,18 @@ public:
 
   public:
     const_iterator(pointer ponteiro) : my_pointer(ponteiro) {}
+
+  private:
+    pointer my_pointer;
+
+    const_iterator(pointer ponteiro) : my_pointer(ponteiro) {}
+    const_iterator(const const_iterator& copy_iterator) : my_pointer(copy_iterator.my_pointer) {}
+    const_iterator& operator=(const const_iterator& it) {
+      if (this != &it) {
+        my_pointer = it.my_pointer;
+      }
+      return *this;
+    }
 
     const reference operator*() const { return *my_pointer; };
     const reference operator->() const { return *my_pointer; };
@@ -376,8 +395,7 @@ public:
   iterator erase(const_iterator first, const_iterator last);
 
   iterator erase(const_iterator pos);
-  iterator erase(iterator pos){
-  };
+  iterator erase(iterator pos) {};
 
   // [V] Element access
   const_reference back() const {
@@ -448,4 +466,4 @@ bool operator!=(const vector<T>&, const vector<T>&);
 
 };  // namespace sc.
 
-#endif
+#endif // VECTOR_HPP_
