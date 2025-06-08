@@ -26,7 +26,7 @@ int main() {
   run_regular_vector_tests(values_i, source_i);
 
   std::vector<std::string> values_s{ "1", "2", "3", "4", "5" };
-  std::vector<std::string> source_s{ "6", "7", "8", "9", "10" };
+  std::vector<std::string> source_s{ "6", "7", "8", "9", "10", "11", "12" };
   std::cout << ">>> Testing out vector with strings.\n";
   run_regular_vector_tests(values_s, source_s);
 
