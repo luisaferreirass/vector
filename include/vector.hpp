@@ -36,15 +36,18 @@ public:
 
   //!< The iterator, instantiated from a template class.
   class iterator {
-  private:
-    pointer my_pointer;
-
   public:
     using value_type = T;
     using reference = T&;
     using size_type = size_t;
     using iterator_category = std::random_access_iterator_tag;
     using difference_type = std::ptrdiff_t;
+    using pointer = T*;
+  
+  private:
+    pointer my_pointer;
+  
+  public:
     iterator(pointer ponteiro) : my_pointer(ponteiro) {}
     iterator(const iterator& copy_iterator) : my_pointer(copy_iterator.my_pointer) {}
 
@@ -115,13 +118,19 @@ public:
 
   //!< The const_iterator, instantiated from a template class.
   class const_iterator {
-
   public:
     using value_type = T;
     using const_reference = const T&;
     using size_type = size_t;
     using difference_type = std::ptrdiff_t;
     using iterator_category = std::random_access_iterator_tag;
+    using pointer = T*;
+
+  private:
+    pointer my_pointer;
+
+  public:
+    const_iterator(pointer ponteiro) : my_pointer(ponteiro) {}
 
   private:
     pointer my_pointer;
@@ -212,22 +221,13 @@ public:
   }
 
   template <typename InputItr>
-  vector(InputItr first, InputItr last);
+  vector(InputItr first, InputItr last) {
+    m_end = std::distance(first, last);
+    m_capacity = m_end;
+    m_storage = new T[m_capacity];
 
-  // template <typename InputItr>
-  // vector(InputItr first, InputItr last) {
-  //   size_type distance = 0;
-  //   for (auto it = first; it != last; ++it) ++distance;
-
-  //   m_storage = new T[distance];
-  //   m_capacity = distance;
-  //   m_end = distance;
-
-  //   size_type i = 0;
-  //   for (InputItr it = first; it != last; ++it) {
-  //     m_storage[i++] = *it;
-  //   }
-  // }
+    std::copy(first, last, m_storage);
+  }
 
   vector& operator=(const vector& other) {
     /// Delete old data
