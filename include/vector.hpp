@@ -382,7 +382,32 @@ public:
 
 
   template <typename InputItr>
-  iterator insert(const_iterator pos, InputItr first, InputItr last);
+  iterator insert(const_iterator pos, InputItr first, InputItr last) {
+    size_type idx = pos - begin();
+    size_type range_size = std::distance(first, last);
+
+    size_type required_capacity = m_end + range_size;
+    
+    if (required_capacity > m_capacity) {
+      size_type new_capacity = m_capacity == 0 ? range_size : m_capacity * 2;
+
+      if (required_capacity > new_capacity) {
+        new_capacity = required_capacity;
+      }
+      
+      reserve(new_capacity);
+    }
+
+    // Move os elementos
+    std::copy_backward(m_storage + idx, m_storage + m_end, m_storage + m_end + range_size);
+
+    // Copia os novos elementos
+    std::copy(first, last, m_storage + idx);
+
+    m_end += range_size;
+
+    return iterator(m_storage + idx);
+  }
 
   iterator insert(iterator pos, const std::initializer_list<value_type>& ilist) {
     size_type idx = pos - begin();
@@ -488,7 +513,25 @@ public:
     }
   };
 
-  void assign(const std::initializer_list<T>& ilist);
+  void assign(const std::initializer_list<T>& ilist) {
+    m_end = ilist.size();
+
+    if (m_capacity > m_end) {
+      std::copy(ilist.begin(), ilist.end(), m_storage);
+    } else {
+      m_capacity = 2 * m_end;
+      pointer new_m_storage = new T[m_capacity];  // alocamos memória
+
+      std::copy(ilist.begin(), ilist.end(), new_m_storage);
+
+      if (m_storage != nullptr) {
+        delete[] m_storage;
+      }
+
+      m_storage = new_m_storage;
+    }
+  }
+
   template <typename InputItr>
   void assign(InputItr first, InputItr last) {
     m_end = std::distance(first, last);
@@ -530,7 +573,28 @@ public:
 
     return iterator(m_storage + start);
   }
-  iterator erase(const_iterator first, const_iterator last);
+
+  iterator erase(const_iterator first, const_iterator last) {
+    size_type start = first - begin();
+    size_type end = last - begin();
+
+    if (start >= m_end || end > m_end || start > end) {
+      throw std::out_of_range("");
+    }
+
+    std::copy(m_storage + end, m_storage + m_end, m_storage + start);
+
+    size_type range_size = end - start;
+    
+    // Destruir os elementos duplicados no final
+    for (size_type i = m_end - range_size; i < m_end; ++i) {
+      std::destroy_at(m_storage + i);
+    }
+
+    m_end -= range_size;
+
+    return iterator(m_storage + start);
+  }
 
   iterator erase(const_iterator pos) {
     size_type idx = pos - begin();
