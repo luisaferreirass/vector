@@ -46,7 +46,14 @@ public:
     using iterator_category = std::random_access_iterator_tag;
     using difference_type = std::ptrdiff_t;
     iterator(pointer ponteiro) : my_pointer(ponteiro) {}
+    iterator(const iterator& copy_iterator) : my_pointer(copy_iterator.my_pointer) {}
 
+    iterator& operator=(const iterator& it) {
+      if (this != &it) {
+        my_pointer = it.my_pointer;
+      }
+      return *this;
+    }
     reference operator*() { return *my_pointer; };
 
     // pre-incremento (++it)
@@ -108,16 +115,25 @@ public:
 
   //!< The const_iterator, instantiated from a template class.
   class const_iterator {
-  private:
-    pointer my_pointer;
 
   public:
-    const_iterator(pointer ponteiro) : my_pointer(ponteiro) {}
     using value_type = T;
     using const_reference = const T&;
     using size_type = size_t;
     using difference_type = std::ptrdiff_t;
     using iterator_category = std::random_access_iterator_tag;
+
+  private:
+    pointer my_pointer;
+
+    const_iterator(pointer ponteiro) : my_pointer(ponteiro) {}
+    const_iterator(const const_iterator& copy_iterator) : my_pointer(copy_iterator.my_pointer) {}
+    const_iterator& operator=(const const_iterator& it) {
+      if (this != &it) {
+        my_pointer = it.my_pointer;
+      }
+      return *this;
+    }
 
     const reference operator*() const { return *my_pointer; };
     const reference operator->() const { return *my_pointer; };
@@ -379,8 +395,7 @@ public:
   iterator erase(const_iterator first, const_iterator last);
 
   iterator erase(const_iterator pos);
-  iterator erase(iterator pos){
-  };
+  iterator erase(iterator pos) {};
 
   // [V] Element access
   const_reference back() const {
@@ -451,4 +466,4 @@ bool operator!=(const vector<T>&, const vector<T>&);
 
 };  // namespace sc.
 
-#endif
+#endif // VECTOR_HPP_
