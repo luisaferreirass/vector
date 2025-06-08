@@ -290,16 +290,153 @@ public:
   void pop_front();
   void push_front(const_reference);
 
-  iterator insert(iterator pos, const_reference value);
-  iterator insert(const_iterator pos, const_reference value);
+  iterator insert(iterator pos, const_reference value) {
+    size_type idx = pos - begin();
+
+    size_type new_capacity = m_capacity == 0 ? 1 : m_capacity * 2;
+
+    // Garante que haja espaço suficiente para o insert
+    if (m_end + 1 > m_capacity || idx >= m_capacity) {
+      if (idx + 1 > new_capacity) {
+        new_capacity = idx + 1;
+      }
+
+      if (m_end + 1 > new_capacity) {
+        new_capacity = m_end + 1;
+      }
+
+      reserve(new_capacity);
+    }
+
+    if (idx < m_end) {
+      std::copy_backward(m_storage + idx, m_storage + m_end, m_storage + m_end + 1);
+      m_end++;  // Don't forget to update the array's count.
+    } else {
+      std::fill(m_storage + m_end, m_storage + idx, T{});
+      m_end = idx + 1;
+    }
+
+    m_storage[idx] = value;
+
+    return iterator(m_storage + idx);
+  }
+
+  iterator insert(const_iterator pos, const_reference value) {
+    size_type idx = pos - begin();
+
+    size_type new_capacity = m_capacity == 0 ? 1 : m_capacity * 2;
+
+    // Garante que haja espaço suficiente para o insert
+    if (m_end + 1 > m_capacity || idx >= m_capacity) {
+      if (idx + 1 > new_capacity) {
+        new_capacity = idx + 1;
+      }
+
+      if (m_end + 1 > new_capacity) {
+        new_capacity = m_end + 1;
+      }
+
+      reserve(new_capacity);
+    }
+
+    if (idx < m_end) {
+      std::copy_backward(m_storage + idx, m_storage + m_end, m_storage + m_end + 1);
+      m_end++;  // Don't forget to update the array's count.
+    } else {
+      std::fill(m_storage + m_end, m_storage + idx, T{});
+      m_end = idx + 1;
+    }
+
+    m_storage[idx] = value;
+
+    return iterator(m_storage + idx);
+  }
 
   template <typename InputItr>
-  iterator insert(iterator pos, InputItr first, InputItr last);
+  iterator insert(iterator pos, InputItr first, InputItr last) {
+    size_type idx = pos - begin();
+    size_type range_size = std::distance(first, last);
+
+    size_type required_capacity = m_end + range_size;
+    
+    if (required_capacity > m_capacity) {
+      size_type new_capacity = m_capacity == 0 ? range_size : m_capacity * 2;
+
+      if (required_capacity > new_capacity) {
+        new_capacity = required_capacity;
+      }
+      
+      reserve(new_capacity);
+    }
+
+    // Move os elementos
+    std::copy_backward(m_storage + idx, m_storage + m_end, m_storage + m_end + range_size);
+
+    // Copia os novos elementos
+    std::copy(first, last, m_storage + idx);
+
+    m_end += range_size;
+
+    return iterator(m_storage + idx);
+  }
+
+
   template <typename InputItr>
   iterator insert(const_iterator pos, InputItr first, InputItr last);
 
-  iterator insert(iterator pos, const std::initializer_list<value_type>& ilist);
-  iterator insert(const_iterator pos, const std::initializer_list<value_type>& ilist);
+  iterator insert(iterator pos, const std::initializer_list<value_type>& ilist) {
+    size_type idx = pos - begin();
+    size_type list_size = ilist.size();
+
+    size_type required_capacity = m_end + list_size;
+    
+    if (required_capacity > m_capacity) {
+      size_type new_capacity = m_capacity == 0 ? list_size : m_capacity * 2;
+
+      if (required_capacity > new_capacity) {
+        new_capacity = required_capacity;
+      }
+      
+      reserve(new_capacity);
+    }
+
+    // Move os elementos
+    std::copy_backward(m_storage + idx, m_storage + m_end, m_storage + m_end + list_size);
+
+    // Copia os novos elementos
+    std::copy(ilist.begin(), ilist.end(), m_storage + idx);
+
+    m_end += list_size;
+
+    return iterator(m_storage + idx);
+  }
+
+  iterator insert(const_iterator pos, const std::initializer_list<value_type>& ilist) {
+    size_type idx = pos - begin();
+    size_type list_size = ilist.size();
+
+    size_type required_capacity = m_end + list_size;
+    
+    if (required_capacity > m_capacity) {
+      size_type new_capacity = m_capacity == 0 ? list_size : m_capacity * 2;
+
+      if (required_capacity > new_capacity) {
+        new_capacity = required_capacity;
+      }
+      
+      reserve(new_capacity);
+    }
+
+    // Move os elementos
+    std::copy_backward(m_storage + idx, m_storage + m_end, m_storage + m_end + list_size);
+
+    // Copia os novos elementos
+    std::copy(ilist.begin(), ilist.end(), m_storage + idx);
+
+    m_end += list_size;
+
+    return iterator(m_storage + idx);
+  }
 
   void reserve(size_type n) {
     if (n > m_capacity) {
@@ -370,14 +507,56 @@ public:
       }
       m_storage = new_m_storage;
     }
-  };
+  }
 
-  iterator erase(iterator first, iterator last);
+  iterator erase(iterator first, iterator last) {
+    size_type start = first - begin();
+    size_type end = last - begin();
+
+    if (start >= m_end || end > m_end || start > end) {
+      throw std::out_of_range("");
+    }
+
+    std::copy(m_storage + end, m_storage + m_end, m_storage + start);
+
+    size_type range_size = end - start;
+    
+    // Destruir os elementos duplicados no final
+    for (size_type i = m_end - range_size; i < m_end; ++i) {
+      std::destroy_at(m_storage + i);
+    }
+
+    m_end -= range_size;
+
+    return iterator(m_storage + start);
+  }
   iterator erase(const_iterator first, const_iterator last);
 
-  iterator erase(const_iterator pos);
-  iterator erase(iterator pos){
-  };
+  iterator erase(const_iterator pos) {
+    size_type idx = pos - begin();
+    
+    // Move os elementos seguintes para preencher o espaço
+    std::copy(m_storage + idx + 1, m_storage + m_end, m_storage + idx);
+    
+    // Destroi o último elemento movido (duplicado)
+    std::destroy_at(m_storage + m_end - 1);
+    --m_end;
+    
+    return iterator(m_storage + idx);
+  }
+
+  iterator erase(iterator pos) {
+    size_type idx = pos - begin();
+
+    // Move os elementos seguintes para preencher o espaço
+      std::copy(m_storage + idx + 1, m_storage + m_end, m_storage + idx);
+
+    // Destroi o último elemento movido (duplicado)
+    std::destroy_at(m_storage + m_end - 1);
+    --m_end;
+
+    return iterator(m_storage + idx);
+  }
 
   // [V] Element access
   const_reference back() const {
@@ -433,7 +612,7 @@ public:
   }
 
 private:
-  [[nodiscard]] bool full() const;
+  [[nodiscard]] bool full() const { return m_capacity == m_end; }
 
   size_type m_end;       //!< The list's current size.
   size_type m_capacity;  //!< The list's storage capacity.
@@ -442,9 +621,34 @@ private:
 
 // [VI] Operators
 template <typename T>
-bool operator==(const vector<T>&, const vector<T>&);
+bool operator==(const vector<T>& vec1, const vector<T>& vec2) {
+  if (vec1.size() != vec2.size()) {
+    return false;
+  }
+
+  for(size_t i{0u}; i < vec1.size(); ++i) {
+    if (vec1[i] != vec2[i]) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 template <typename T>
-bool operator!=(const vector<T>&, const vector<T>&);
+bool operator!=(const vector<T>& vec1, const vector<T>& vec2) {
+  if (vec1.size() != vec2.size()) {
+    return true;
+  }
+
+  for(size_t i{0u}; i < vec1.size(); ++i) {
+    if (vec1[i] != vec2[i]) {
+      return true;
+    }
+  }
+
+  return false;
+};
 
 };  // namespace sc.
 
