@@ -20,22 +20,22 @@
 // ============================================================================
 
 // Test default ctro's size and capacity initial values.
-#define DEFAULT_CTRO NO
+#define DEFAULT_CTRO YES
 // Ctro that receives a size as argument. It crates an empty vector with size
 // elements.
-#define CTRO_SIZE NO
+#define CTRO_SIZE YES
 // Ctro that receives a list of values as its initial value.
-#define LIST_CTRO NO
+#define LIST_CTRO YES
 // Ctro that receives a range of values as its initial value.
-#define CTRO_RANGE NO
+#define CTRO_RANGE YES
 // Copy Ctro: creates a vector based on another passed in as argument.
-#define CTRO_COPY NO
+#define CTRO_COPY YES
 // Assign operator, as in vec1 = vec2;
-#define ASSIGN_OP NO
+#define ASSIGN_OP YES
 // Initializer list assignment, as in vector<int> vec = { 1, 2, 3 };
-#define INITIALISZER_ASSIGNMENT NO
+#define INITIALISZER_ASSIGNMENT YES
 // Size method
-#define SIZE NO
+#define SIZE YES
 // Clear method
 #define CLEAR YES 
 // Push back method
@@ -43,9 +43,9 @@
 // Pop back method
 #define POP_BACK YES
 // Reference front, as in vec.front() = 3;
-#define REF_FRONT NO
+#define REF_FRONT YES
 // Const front, as in x = vec.front();
-#define CONST_FRONT NO
+#define CONST_FRONT YES
 // Reference back, as in vec.back() = 3;
 #define REF_BACK YES
 // Const back, as in x = vec.back();
@@ -63,22 +63,22 @@
 // Reserve methos, that increases the vector storage capacity explicitly.
 #define RESERVE YES
 // Storage capacity of the vector.
-#define CAPACITY NO
+#define CAPACITY YES
 // Shrink storage memory so that the capacity is the same as the # of elements
 // currently stored.
 #define SHRINK YES
 // Equality operator
-#define EQUAL_OP NO
+#define EQUAL_OP YES
 // Different operator
-#define DIFFERENT_OP NO
+#define DIFFERENT_OP YES
 // Insert a single values before pos
-#define INSERT_SINGLE_VALUE NO
+#define INSERT_SINGLE_VALUE YES
 // Insert a range of elements before pos
-#define INSERT_RANGE NO
+#define INSERT_RANGE YES
 // Insert a initializer list of elements before pos
-#define INSERT_INITIALIZER NO
+#define INSERT_INITIALIZER YES
 // Erase a range of elements begining at pos
-#define ERASE_RANGE NO
+#define ERASE_RANGE YES
 // Erase a single values at pos
 #define ERASE_SINGLE_VALUE YES
 
@@ -280,13 +280,13 @@ void run_regular_vector_tests(const std::vector<T>& values, const std::vector<T>
     which_lib::vector<T> vec;
 
     EXPECT_TRUE(vec.empty());
-    for (auto i{ 0 }; i < std::size(values); ++i)
+    for (auto i{ 0u }; i < std::size(values); ++i)
       vec.push_back(values[i]);
     EXPECT_FALSE(vec.empty());
     EXPECT_EQ(vec.size(), std::size(values));
 
     // Checking if the vales are right.
-    for (auto i{ 0 }; i < std::size(values); ++i)
+    for (auto i{ 0u }; i < std::size(values); ++i)
       EXPECT_EQ(values[i], vec[i]);
 
     // Remove all elements.
@@ -294,13 +294,13 @@ void run_regular_vector_tests(const std::vector<T>& values, const std::vector<T>
     EXPECT_TRUE(vec.empty());
 
     // Insert again.
-    for (auto i{ 0 }; i < std::size(values); ++i)
+    for (auto i{ 0u }; i < std::size(values); ++i)
       vec.push_back(values[i]);
     EXPECT_FALSE(vec.empty());
     EXPECT_EQ(vec.size(), std::size(values));
 
     // Checking if the vales are right.
-    for (auto i{ 0 }; i < std::size(values); ++i)
+    for (auto i{ 0u }; i < std::size(values); ++i)
       EXPECT_EQ(values[i], vec[i]);
   }
 #endif
