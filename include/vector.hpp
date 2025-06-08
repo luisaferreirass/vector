@@ -131,12 +131,8 @@ public:
 
   public:
     const_iterator(pointer ponteiro) : my_pointer(ponteiro) {}
-
-  private:
-    pointer my_pointer;
-
-    const_iterator(pointer ponteiro) : my_pointer(ponteiro) {}
     const_iterator(const const_iterator& copy_iterator) : my_pointer(copy_iterator.my_pointer) {}
+
     const_iterator& operator=(const const_iterator& it) {
       if (this != &it) {
         my_pointer = it.my_pointer;
