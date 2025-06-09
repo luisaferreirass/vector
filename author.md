@@ -6,7 +6,7 @@ Preencha os dados abaixo para identificar a autoria do trabalho.
 - Email: luisaferreirass08@gmail.com
 
 - Nome: Tiago Rodrigues dos Santos
-- Email: 
+- Email: tiago.rodrigues.709@ufrn.edu.br
 
 - Turma: Programação I
 
