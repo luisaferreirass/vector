@@ -27,8 +27,8 @@ namespace sc {
 template <typename T>
 class vector {
   //=== Aliases
-public:
-  using size_type = unsigned long;   //!< The size type.
+public:  //!< The size type.
+  using size_type = unsigned long;
   using value_type = T;              //!< The value type.
   using pointer = value_type*;       //!< Pointer to a value in the containe r.
   using reference = value_type&;     //!< Reference to a value in the container.
@@ -48,69 +48,214 @@ public:
     pointer my_pointer;
 
   public:
+    /**
+     * @brief Constructs an iterator from a raw pointer.
+     * @param p Pointer to the element to initialize the iterator with.
+     */
     iterator(pointer p) : my_pointer(p) {}
+
+    /**
+     * @brief Copy constructor.
+     *
+     * Creates a new iterator that points to the same element as the given iterator.
+     *
+     *
+     * @param copy_iterator Iterator to copy from.
+     */
     iterator(const iterator& copy_iterator) : my_pointer(copy_iterator.my_pointer) {}
 
+    /**
+     * @brief Assignment operator.
+     *
+     * Assigns the value of another iterator to this iterator.
+     *
+     * @param it Iterator to assign from.
+     * @return Reference to this iterator.
+     */
     iterator& operator=(const iterator& it) {
       if (this != &it) {
         my_pointer = it.my_pointer;
       }
       return *this;
     }
-    reference operator*() { return *my_pointer; };
 
-    // pre-incremento (++it)
+    /**
+     * @brief Dereference operator.
+     *
+     * Provides access to the element pointed to by the iterator.
+     *
+     * @return Reference to the element.
+     */
+    reference operator*() { return *my_pointer; }
+
+    /**
+     * @brief Prefix increment operator.
+     *
+     * Advances the iterator to the next element and returns a reference to it.
+     *
+     * @return Reference to the incremented iterator.
+     */
     iterator& operator++() {
       ++my_pointer;
       return *this;
     }
 
+    /**
+     * @brief Postfix increment operator.
+     *
+     * Returns a copy of the iterator before advancing to the next element.
+     *
+     * @return Copy of the iterator before increment.
+     */
     iterator operator++(int) {
       iterator temp_iterator = *this;
       ++(*this);
       return temp_iterator;
     }
 
+    /**
+     * @brief Prefix decrement operator.
+     *
+     * Moves the iterator to the previous element and returns a reference to it.
+     *
+     * @return Reference to the decremented iterator.
+     */
     iterator& operator--() {
       --my_pointer;
       return *this;
     }
 
+    /**
+     * @brief Postfix decrement operator.
+     *
+     * Returns a copy of the iterator before moving to the previous element.
+     *
+     * @return Copy of the iterator before decrement.
+     */
     iterator operator--(int) {
       iterator temp_iterator = *this;
       --(*this);
       return temp_iterator;
     }
 
-    friend iterator operator+(int n, iterator it) { return iterator(n + it.my_pointer); };
+    /**
+     * @brief Adds an offset to an iterator (n + it).
+     *
+     * Returns a new iterator advanced by @p n positions from the given iterator.
+     *
+     * @param n Number of positions to advance.
+     * @param it Iterator to advance.
+     *
+     * @return A new iterator pointing to the resulting position.
+     */
+    friend iterator operator+(int n, iterator it) { return iterator(n + it.my_pointer); }
 
-    friend iterator operator+(iterator it, int n) { return iterator(it.my_pointer + n); };
+    /**
+     * @brief Adds an offset to an iterator (it + n).
+     *
+     * Returns a new iterator advanced by @p n positions from the given iterator.
+     *
+     * @param it Iterator to advance.
+     * @param n Number of positions to advance.
+     *
+     * @return A new iterator pointing to the resulting position.
+     */
+    friend iterator operator+(iterator it, int n) { return iterator(it.my_pointer + n); }
 
+    /**
+     * @brief Subtracts an offset from an iterator (it - n).
+     *
+     * Returns a new iterator moved back by @p n positions from the given iterator.
+     *
+     * @param it Iterator to move.
+     * @param n Number of positions to move back.
+     * @return A new iterator pointing to the resulting position.
+     */
     friend iterator operator-(iterator it, int n) { return iterator(it.my_pointer - n); }
 
+    /**
+     * @brief Computes the distance between two iterators.
+     *
+     * Returns the number of elements between this iterator and @p it2.
+     *
+     * @param it2 The iterator to subtract from this iterator.
+     * @return The difference in positions (this - it2).
+     */
     difference_type operator-(const iterator it2) const { return my_pointer - it2.my_pointer; };
 
+    /**
+     * @brief Advances the iterator by @p n positions.
+     *
+     * Modifies the current iterator to point @p n elements ahead.
+     *
+     * @param n Number of positions to advance.
+     * @return Reference to the updated iterator.
+     */
     iterator& operator+=(int n) {
       my_pointer += n;
       return *this;
     }
 
+    /**
+     * @brief Moves the iterator back by @p n positions.
+     *
+     * Modifies the current iterator to point @p n elements before.
+     *
+     * @param n Number of positions to move back.
+     * @return Reference to the updated iterator.
+     */
     iterator& operator-=(int n) {
       my_pointer -= n;
       return *this;
     }
 
-    bool operator<(const iterator& it) { return my_pointer < it.my_pointer; };
+    /**
+     * @brief Checks if this iterator is less than another.
+     *
+     * @param it Iterator to compare with.
+     * @return true if this iterator is before @p it.
+     */
+    bool operator<(const iterator& it) { return my_pointer < it.my_pointer; }
 
-    bool operator>(const iterator& it) { return my_pointer > it.my_pointer; };
+    /**
+     * @brief Checks if this iterator is greater than another.
+     *
+     * @param it Iterator to compare with.
+     * @return true if this iterator is after @p it.
+     */
+    bool operator>(const iterator& it) { return my_pointer > it.my_pointer; }
 
-    bool operator<=(const iterator& it) { return my_pointer <= it.my_pointer; };
+    /**
+     * @brief Checks if this iterator is less than or equal to another.
+     *
+     * @param it Iterator to compare with.
+     * @return true if this iterator is before or at the same position as @p it.
+     */
+    bool operator<=(const iterator& it) { return my_pointer <= it.my_pointer; }
 
-    bool operator>=(const iterator& it) { return my_pointer >= it.my_pointer; };
+    /**
+     * @brief Checks if this iterator is greater than or equal to another.
+     *
+     * @param it Iterator to compare with.
+     * @return true if this iterator is after or at the same position as @p it.
+     */
+    bool operator>=(const iterator& it) { return my_pointer >= it.my_pointer; }
 
-    bool operator==(const iterator& it) { return my_pointer == it.my_pointer; };
+    /**
+     * @brief Checks if two iterators are equal.
+     *
+     * @param it Iterator to compare with.
+     * @return true if both iterators point to the same element.
+     */
+    bool operator==(const iterator& it) { return my_pointer == it.my_pointer; }
 
-    bool operator!=(const iterator& it) { return my_pointer != it.my_pointer; };
+    /**
+     * @brief Checks if two iterators are not equal.
+     *
+     * @param it Iterator to compare with.
+     * @return true if the iterators point to different elements.
+     */
+    bool operator!=(const iterator& it) { return my_pointer != it.my_pointer; }
   };
 
   //!< The const_iterator, instantiated from a template class.
@@ -127,9 +272,33 @@ public:
     pointer my_pointer;
 
   public:
-    const_iterator(pointer ponteiro) : my_pointer(ponteiro) {}
+    /**
+     * @brief Constructs a const_iterator from a raw pointer.
+     *
+     * Initializes the const_iterator to point to the specified element.
+     *
+     * @param p Pointer to the element to initialize the iterator with.
+     */
+    const_iterator(pointer p) : my_pointer(p) {}
+
+    /**
+     * @brief Copy constructor.
+     *
+     * Creates a new const_iterator that points to the same element as another const_iterator.
+     *
+     * @param copy_iterator const_iterator to copy from.
+     */
     const_iterator(const const_iterator& copy_iterator) : my_pointer(copy_iterator.my_pointer) {}
 
+    /**
+     * @brief Assignment operator.
+     *
+     * Assigns the value of another const_iterator to this one.
+
+     *
+     * @param it const_iterator to assign from.
+     * @return Reference to this const_iterator.
+     */
     const_iterator& operator=(const const_iterator& it) {
       if (this != &it) {
         my_pointer = it.my_pointer;
@@ -137,51 +306,138 @@ public:
       return *this;
     }
 
-    const reference operator*() const { return *my_pointer; };
-    const reference operator->() const { return *my_pointer; };
+    /**
+     * @brief Dereference operator.
+     *
+     * Provides read-only access to the element pointed to by the iterator.
+     *
+     * @return Constant reference to the element.
+     */
+    const reference operator*() const { return *my_pointer; }
 
+    /**
+     * @brief Arrow operator.
+     *
+     * Provides read-only access to the member of the element pointed to by the iterator.
+     *
+     * @return Constant reference to the element.
+     */
+    const reference operator->() const { return *my_pointer; }
+
+    /**
+     * @brief Pre-increment operator.
+     *
+     * Advances the iterator to the next element.
+     * @return Reference to the incremented iterator.
+     */
     const_iterator& operator++() {
       ++my_pointer;
       return *this;
     }
 
+    /**
+     * @brief Post-increment operator.
+     *
+     * Advances the iterator to the next element, returning the original state.
+     * @return Copy of the iterator before incrementing.
+     */
     const_iterator operator++(int) {
       const_iterator temp_iterator = *this;
       ++(*this);
       return temp_iterator;
     }
 
+    /**
+     * @brief Pre-decrement operator.
+     *
+     * Moves the iterator to the previous element.
+     * @return Reference to the decremented iterator.
+     */
     const_iterator& operator--() {
       --my_pointer;
       return *this;
     }
 
+    /**
+     * @brief Post-decrement operator.
+     *
+     * Moves the iterator to the previous element, returning the original state.
+     * @return Copy of the iterator before decrementing.
+     */
     const_iterator operator--(int) {
       const_iterator temp_iterator = *this;
       --(*this);
       return temp_iterator;
     }
 
+    /**
+     * @brief Advances the iterator by a given number of positions.
+     *
+     * @param n Number of positions to move forward.
+     * @return Reference to the updated iterator.
+     */
     const_iterator& operator+=(int n) {
       my_pointer += n;
       return *this;
-    };
+    }
 
+    /**
+     * @brief Moves the iterator backward by a given number of positions.
+     *
+     * @param n Number of positions to move backward.
+     * @return Reference to the updated iterator.
+     */
     const_iterator& operator-=(int n) {
       my_pointer -= n;
       return *this;
     }
 
+    /**
+     * @brief Checks if this iterator is before another.
+     *
+     * @param it Iterator to compare with.
+     * @return true if this iterator is before the other, false otherwise.
+     */
     bool operator<(const const_iterator& it) const { return my_pointer < it.my_pointer; }
 
+    /**
+     * @brief Checks if this iterator is after another.
+     *
+     * @param it Iterator to compare with.
+     * @return true if this iterator is after the other, false otherwise.
+     */
     bool operator>(const const_iterator& it) const { return my_pointer > it.my_pointer; }
 
+    /**
+     * @brief Checks if this iterator is before or equal to another.
+     *
+     * @param it Iterator to compare with.
+     * @return true if this iterator is before or equal to the other, false otherwise.
+     */
     bool operator<=(const const_iterator& it) const { return my_pointer <= it.my_pointer; }
 
+    /**
+     * @brief Checks if this iterator is after or equal to another.
+     *
+     * @param it Iterator to compare with.
+     * @return true if this iterator is after or equal to the other, false otherwise.
+     */
     bool operator>=(const const_iterator& it) const { return my_pointer >= it.my_pointer; }
 
+    /**
+     * @brief Checks if two iterators are equal.
+     *
+     * @param it Iterator to compare with.
+     * @return true if both iterators point to the same element, false otherwise.
+     */
     bool operator==(const const_iterator& it) const { return my_pointer == it.my_pointer; }
 
+    /**
+     * @brief Checks if two iterators are not equal.
+     *
+     * @param it Iterator to compare with.
+     * @return true if the iterators point to different elements, false otherwise.
+     */
     bool operator!=(const const_iterator& it) const { return my_pointer != it.my_pointer; }
   };
 
