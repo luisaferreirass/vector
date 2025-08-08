@@ -1,76 +1,68 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/0flgnrDw)
-# Introduction
+# My Vector - C++ Custom Vector Implementation
 
-In this repository you'll find the support code for the development of the Project `sc::vector`.
-The description of the assignment may be found [**here**](docs/projeto_TAD_vector.pdf).
+This repository contains the support code for the development of the project `sc::vector`, a custom implementation of a dynamic array container (similar to `std::vector`) in C++. The project is designed for educational purposes, encouraging understanding of data structures, iterators, memory management, and unit testing.
 
-# Organization
+The full assignment description can be found [here](docs/projeto_TAD_vector.pdf).
 
-The folders and files of this project are the following:
+## Project Organization
 
-- `tm`: This folder contains the source code of the library that provides _unit tests_ support. Do not change or delete this folder.
-- `tests`: This folder stores the source code that implements the unit tests. It has the files `main.cpp`, `iterator_tests.cpp`,
-  `vector_tests.hpp`, `move_semantics_tests.cpp` (optional tests), that contains
-  all the tests. You might want to change this file and turn off some of the
-  tests while you have not finished all the `sc::vector`'s methods (more on that later).
-- `include`: This folder contains the file `vector.hpp`, where you should code the implementation of the class `sc::vector`.
-- `docs`: This folder has a [pdf file](docs/projeto_TAD_vector.pdf) describing the vector project.
+The repository is organized as follows:
+
+- `include/`: Contains the header file `vector.hpp`, where the `sc::vector` class implementation must be coded.
+- `tm/`: Source code for the unit test manager library. **Do not change or delete this folder.**
+- `tests/`: Contains the unit test source code for both the vector class and its iterator.
+  - `main.cpp`
+  - `iterator_tests.cpp`
+  - `vector_tests.hpp`
+  - `move_semantics_tests.cpp` (optional tests)
+- `docs/`: Assignment description and documentation.
+- `author.md`: File for authorship information and project progress.
+- `CMakeLists.txt`: CMake build script.
 - `README.md`: This file.
-- `author.md`: The file in which you should insert the identification of the authors and report which items of the project were implemented.
-- `CMakeLists.txt`: The `cmake` script to compile the project.
 
-# Compiling
+## How to Compile
 
-This project may be compiled with [CMake](https://cmake.org). CMake is an open-source, cross-platform family of tools designed to build, test and package software. Basically, cmake reads a script (`CMakeLists.txt`) with meta-information on the project and **creates a Makefile automatically**, tailored to your system configuration.
-After that, you may run the `make` command, as usual.
-Alternatively, the same script might be used to create Xcode projects, Ninja, or Microsoft Visual Studio projects, for instance.
+This project uses [CMake](https://cmake.org) for building. CMake generates platform-specific build files (Makefile, Xcode, Visual Studio, etc.) from the provided script.
 
-CMake supports **out-of-source** build. This means the _source code_ is stored in **one** folder and the _generated executable files_ might be stored in **another** folder: a well organized project should never mix-up the source tree with the build tree.
+### Out-of-Source Build
 
-In particular, this project creates a single **target** (executable), called `run_tests`.
+CMake supports out-of-source builds, keeping source and build files separate for better organization.
 
-But don't worry, they are already set up in the `CMakeLists.txt` script.
+To compile:
 
-To compile this project with [cmake](https://cmake.org) follow these steps (from the root folder):
+```bash
+cmake -S . -B build
+cmake --build build
+```
 
-1. `cmake -S . -B build`: asks cmake to create the build directory and generate the Unix Makefile based on the script found in the root folder `CMakeLists.txt`, on the current level.
-2. `cmake --build build`: triggers the compiling process.
+The executable `run_tests` will be created inside the `build` directory.
 
-The executable is created inside the `build` directory.
+#### Compiling Without CMake
 
-For further details, please refer to the [cmake documentation website](https://cmake.org/cmake/help/v3.14/manual/cmake.1.html).
+To manually compile (from the project root):
 
-## About the tests
+```bash
+mkdir build
+g++ -Wall -std=c++17 -I include -I tm tm/test_manager.cpp tests/main.cpp tests/iterator_tests.cpp -o build/run_tests
+```
 
-We have in this project two batches of tests: 31 unit tests for the `sc::vector` class, and 16 unit tests for the `sc::vector::iterator` class. You should try to get passed all these tests.
+## Running the Tests
 
-All tests begin **deactivated** by default, via a [_conditional preprocessing block_](https://en.cppreference.com/w/cpp/preprocessor/conditional) marked with a `#ifdef SOMETHING` ... `#endif`.
-To activate a test you need to turn on the test by changing the test indicator from `NO` to `YES` inside the files `vector_tests.hpp` (to control the vector tests), and `iterator_test.cpp` (to control the iterator tests).
-For example, to activate the default constructor test the code will become this:
+From the root directory, run:
+
+```bash
+./build/run_tests
+```
+
+## About the Tests
+
+There are two sets of tests:
+- **31 tests** for the `sc::vector` class
+- **16 tests** for the `sc::vector::iterator` class
+
+All tests start **deactivated** by default. To activate a test, change its indicator from `NO` to `YES` in the relevant test file (`vector_tests.hpp` or `iterator_tests.cpp`):
 
 ```cpp
 // Test default ctro's size and capacity initial values.
 #define DEFAULT_CTRO YES  // Change it to YES to activate the test.
 ```
-
-## Compiling without cmake
-
-If you wish to compile this project without the cmake, create the `build` folder manually (`mkdir build`), then try to run the command below from the source folder:
-
-```bash
-g++ -Wall -std=c++17 -I include -I tm tm/test_manager.cpp tests/main.cpp tests/iterator_tests.cpp -o build/run_tests
-```
-
-# Running
-
-From the project's root folder, run as usual (assuming `$` is the terminal prompt):
-
-```
-$ ./build/run_tests
-```
-
-# Authorship
-
-Program developed by Selan (<selan.santos@ufrn.br>).
-
-&copy; DIMAp/UFRN 2016-2025.
