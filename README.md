@@ -1,147 +1,147 @@
-# 🔢 Vector - Implementação Customizada de Vector em C++
+# 🔢 Vector - Custom Vector Implementation in C++
 
-## 📝 Sobre o projeto
+## 📝 About the project
 
-Implementação customizada de um contêiner de array dinâmico (`sc::vector`) em **C++**, similar ao `std::vector` da STL. O projeto foi desenvolvido para fins educacionais como parte da disciplina **Programação I — DIM0176** (UFRN), focando em estruturas de dados, iteradores, gerenciamento de memória e testes unitários.
+Custom implementation of a dynamic array container (`sc::vector`) in **C++**, similar to the STL's `std::vector`. The project was developed for educational purposes as part of the **Programming I — DIM0176** course (UFRN), focusing on data structures, iterators, memory management and unit testing.
 
-Ideal para aprendizado de:
-- Estruturas de dados dinâmicas
-- Gerenciamento de memória em C++
-- Implementação de iteradores
+Great for learning:
+- Dynamic data structures
+- Memory management in C++
+- Iterator implementation
 - Template programming
 - Move semantics
-- Testes unitários
-- CMake build system
+- Unit testing
+- The CMake build system
 
-## 👥 Colaboradores
+## 👥 Contributors
 
 - [Luisa Ferreira](https://github.com/luisaferreirass)
 - [Tiago Rodrigues](https://github.com/tiago-rodrigues1)
 
-**Projeto desenvolvido para a disciplina Programação I — DIM0176 (UFRN)**
+**Project developed for the Programming I — DIM0176 course (UFRN)**
 
-## 🚀 Funcionalidades Implementadas
+## 🚀 Implemented Features
 
-- ✅ **Construtores**: Default, com tamanho, com inicialização, cópia
-- ✅ **Iteradores**: Begin, end, rbegin, rend
-- ✅ **Capacidade**: Size, capacity, empty, reserve, shrink_to_fit
-- ✅ **Acesso**: Operator[], at, front, back, data
-- ✅ **Modificadores**: Push_back, pop_back, insert, erase, clear, assign
-- ✅ **Move Semantics**: Construtor e operador de atribuição por movimento
-- ✅ **Operadores**: Comparação (==, !=, <, >, <=, >=)
+- ✅ **Constructors**: Default, with size, with initializer list, copy
+- ✅ **Iterators**: begin, end, rbegin, rend
+- ✅ **Capacity**: size, capacity, empty, reserve, shrink_to_fit
+- ✅ **Element access**: operator[], at, front, back, data
+- ✅ **Modifiers**: push_back, pop_back, insert, erase, clear, assign
+- ✅ **Move Semantics**: Move constructor and move assignment operator
+- ✅ **Operators**: Comparison (==, !=, <, >, <=, >=)
 
-## 📁 Organização do Projeto
+## 📁 Project Layout
 ```
 my-vector/
 ├── include/
-│   └── vector.hpp              # Implementação da classe sc::vector
+│   └── vector.hpp              # sc::vector class implementation
 ├── tm/
-│   └── test_manager.cpp        # Biblioteca do gerenciador de testes (NÃO MODIFICAR)
+│   └── test_manager.cpp        # Test manager library (DO NOT MODIFY)
 ├── tests/
-│   ├── main.cpp                # Arquivo principal dos testes
-│   ├── iterator_tests.cpp      # Testes dos iteradores
-│   ├── vector_tests.hpp        # Testes da classe vector
-│   └── move_semantics_tests.cpp # Testes de move semantics (opcional)
+│   ├── main.cpp                # Main test file
+│   ├── iterator_tests.cpp      # Iterator tests
+│   ├── vector_tests.hpp        # vector class tests
+│   └── move_semantics_tests.cpp # Move semantics tests (optional)
 ├── docs/
-│   └── projeto_TAD_vector.pdf  # Descrição completa do projeto
-├── CMakeLists.txt              # Script de build do CMake
-├── author.md                   # Informações de autoria
+│   └── projeto_TAD_vector.pdf  # Full project description
+├── CMakeLists.txt              # CMake build script
+├── author.md                   # Authorship information
 └── README.md
 ```
 
-## ⚙️ Como Compilar
+## ⚙️ How to Build
 
-Este projeto utiliza [CMake](https://cmake.org) para compilação. O CMake gera arquivos de build específicos da plataforma (Makefile, Xcode, Visual Studio, etc.) a partir do script fornecido.
+This project uses [CMake](https://cmake.org) to build. CMake generates platform-specific build files (Makefile, Xcode, Visual Studio, etc.) from the provided script.
 
-### Compilação Out-of-Source (Recomendado)
+### Out-of-Source Build (Recommended)
 
-O CMake suporta builds out-of-source, mantendo os arquivos fonte e de build separados para melhor organização.
+CMake supports out-of-source builds, keeping source and build files separate for better organization.
 ```bash
-# Gerar arquivos de build
+# Generate build files
 cmake -S . -B build
 
-# Compilar o projeto
+# Build the project
 cmake --build build
 ```
 
-O executável `run_tests` será criado dentro do diretório `build/`.
+The `run_tests` executable will be created inside the `build/` directory.
 
-### Compilação Manual (Sem CMake)
+### Manual Build (Without CMake)
 
-Para compilar manualmente a partir da raiz do projeto:
+To build manually from the project root:
 ```bash
-# Criar diretório de build
+# Create the build directory
 mkdir build
 
-# Compilar com g++
+# Compile with g++
 g++ -Wall -std=c++17 -I include -I tm tm/test_manager.cpp tests/main.cpp tests/iterator_tests.cpp -o build/run_tests
 ```
 
-## 🧪 Executando os Testes
+## 🧪 Running the Tests
 
-A partir do diretório raiz, execute:
+From the root directory, run:
 ```bash
 ./build/run_tests
 ```
 
-## 📊 Sobre os Testes
+## 📊 About the Tests
 
-O projeto possui dois conjuntos de testes:
+The project has two test suites:
 
-- **31 testes** para a classe `sc::vector`
-- **16 testes** para a classe `sc::vector::iterator`
+- **31 tests** for the `sc::vector` class
+- **16 tests** for the `sc::vector::iterator` class
 
-### Ativando os Testes
+### Enabling the Tests
 
-Todos os testes começam **desativados** por padrão. Para ativar um teste, altere o indicador de `NO` para `YES` no arquivo de teste relevante (`vector_tests.hpp` ou `iterator_tests.cpp`):
+All tests are **disabled** by default. To enable a test, change its flag from `NO` to `YES` in the relevant test file (`vector_tests.hpp` or `iterator_tests.cpp`):
 ```cpp
-// Teste dos valores iniciais de size e capacity do construtor padrão
-#define DEFAULT_CTRO YES  // Mude para YES para ativar o teste
+// Tests the initial size and capacity values of the default constructor
+#define DEFAULT_CTRO YES  // Change to YES to enable the test
 ```
 
 
-## 🛠️ Requisitos Técnicos
+## 🛠️ Technical Requirements
 
-- **C++17** ou superior
-- **CMake 3.10** ou superior (para build com CMake)
-- **g++** ou outro compilador compatível com C++17
+- **C++17** or later
+- **CMake 3.10** or later (for CMake builds)
+- **g++** or another C++17-compatible compiler
 
-## 📖 Documentação
+## 📖 Documentation
 
-A descrição completa do projeto pode ser encontrada em [`docs/projeto_TAD_vector.pdf`](docs/projeto_TAD_vector.pdf).
+The full project description can be found in [`docs/projeto_TAD_vector.pdf`](docs/projeto_TAD_vector.pdf) (in Portuguese).
 
-## 🎯 Objetivos de Aprendizado
+## 🎯 Learning Goals
 
-Este projeto visa desenvolver compreensão sobre:
+This project aims to build an understanding of:
 
-1. **Gerenciamento de Memória**
-   - Alocação e desalocação dinâmica
-   - Realocação e cópia de dados
-   - Prevenção de vazamentos de memória
+1. **Memory Management**
+   - Dynamic allocation and deallocation
+   - Reallocation and data copying
+   - Preventing memory leaks
 
-2. **Iteradores**
-   - Implementação de iteradores customizados
-   - Operadores de iterador
-   - Iteradores reversos
+2. **Iterators**
+   - Implementing custom iterators
+   - Iterator operators
+   - Reverse iterators
 
 3. **Move Semantics**
-   - Construtores de movimento
-   - Operadores de atribuição por movimento
-   - Otimização de performance
+   - Move constructors
+   - Move assignment operators
+   - Performance optimization
 
-4. **Testes Unitários**
-   - Desenvolvimento orientado a testes
-   - Validação de funcionalidades
-   - Casos de borda
+4. **Unit Testing**
+   - Test-driven development
+   - Feature validation
+   - Edge cases
 
-## 🤝 Contribuindo
+## 🤝 Contributing
 
-Este é um projeto acadêmico. Para sugestões ou melhorias, entre em contato com os colaboradores.
+This is an academic project. For suggestions or improvements, please contact the contributors.
 
-## 📄 Licença
+## 📄 License
 
-Este projeto foi desenvolvido para fins educacionais como parte da disciplina Programação I — DIM0176 (UFRN).
+This project was developed for educational purposes as part of the Programming I — DIM0176 course (UFRN).
 
-## 👨‍💻 Autores
+## 👨‍💻 Authors
 
-Desenvolvido por [Luisa Ferreira](https://github.com/luisaferreirass) e [Tiago Rodrigues](https://github.com/tiago-rodrigues1)
+Developed by [Luisa Ferreira](https://github.com/luisaferreirass) and [Tiago Rodrigues](https://github.com/tiago-rodrigues1)
